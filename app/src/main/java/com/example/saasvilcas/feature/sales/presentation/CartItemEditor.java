@@ -47,11 +47,16 @@ public final class CartItemEditor extends SalesModalFragment {
         Spinner size = form.findViewById(R.id.salesDialogSize);
         Spinner site = form.findViewById(R.id.salesDialogSite);
         com.google.android.material.chip.ChipGroup chips=form.findViewById(R.id.salesDialogSizeChips);
+        // The size spinner stays hidden behind the chips, and Android does not report selection changes of a hidden
+        // spinner, so a chip refreshes the sites itself.
+        final Runnable[] sizeChanged={null};
         for(String option:product.sizes) {
             com.google.android.material.chip.Chip chip=(com.google.android.material.chip.Chip)getLayoutInflater().inflate(R.layout.sales_item_size,chips,false);
             chip.setId(View.generateViewId()); chip.setText(option); chip.setCheckable(true); chips.addView(chip);
             chip.setOnCheckedChangeListener((button,checked)->{
-                if(checked) for(int i=0;i<size.getCount();i++) if(option.equals(size.getItemAtPosition(i).toString())) size.setSelection(i);
+                if(!checked) return;
+                for(int i=0;i<size.getCount();i++) if(option.equals(size.getItemAtPosition(i).toString())) size.setSelection(i);
+                if(sizeChanged[0]!=null) sizeChanged[0].run();
             });
         }
         size.setVisibility(View.GONE);
@@ -73,6 +78,7 @@ public final class CartItemEditor extends SalesModalFragment {
             com.example.saasvilcas.shared.ui.FilterFieldAdapter.bindItems(site,new java.util.ArrayList<>(origins),null);
             for(int i=0;i<origins.size();i++) if(origins.get(i).id.equals(selectedId)) site.setSelection(i);
         };
+        sizeChanged[0]=bindOrigins;
         if(product.realStock) {
             java.util.ArrayList<String> values=new java.util.ArrayList<>(); values.add("Selecciona talla"); values.addAll(product.sizes);
             String selected=args.getString("size",model.getSize());
