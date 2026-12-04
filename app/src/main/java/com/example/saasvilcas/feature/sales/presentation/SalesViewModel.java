@@ -67,11 +67,11 @@ public final class SalesViewModel extends ViewModel {
         load(generation,new SalesFilter(search,size,site,gender),nextOffset,false);
     }
     private void load(int request,SalesFilter filter,int offset,boolean replace) {
-        // Las sedes se piden la primera vez y, mientras el vendedor no tenga ningún local,
-        // en cada recarga: así ve su caja apenas el administrador se la asigne, sin
-        // reiniciar la app. Se decide aquí (hilo principal) porque `locations` se
-        // modifica en el hilo principal.
-        boolean reloadSites=!initialized || (!preview && !SalesSite.anyRegister(locations));
+        // Las sedes se vuelven a pedir en cada recarga desde el inicio del catálogo: un
+        // local o almacén creado con la pantalla abierta, o la caja que el administrador
+        // acaba de asignar, aparecen sin reiniciar la app. Se decide aquí (hilo principal)
+        // porque `locations` se modifica en el hilo principal.
+        boolean reloadSites=!initialized || (!preview && (offset==0 || !SalesSite.anyRegister(locations)));
         worker.execute(()->{
             try {
                 List<SalesSite> sites=reloadSites?repository.loadSites():null;
