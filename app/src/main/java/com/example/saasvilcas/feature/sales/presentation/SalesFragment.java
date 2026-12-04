@@ -77,6 +77,8 @@ public final class SalesFragment extends Fragment {
                 new CheckoutModalFragment().showNow(getChildFragmentManager(), "sales-summary");
         });
         view.findViewById(R.id.salesRetry).setOnClickListener(v->model.reload());
+        // Tocar el aviso "sin local" vuelve a consultar las sedes (el ViewModel las recarga mientras falte el local).
+        view.findViewById(R.id.salesRegisterStatus).setOnClickListener(v->model.reload());
         view.findViewById(R.id.salesLoadMore).setOnClickListener(v->model.loadMore());
         ((android.widget.ScrollView)view.findViewById(R.id.salesCatalogScroll)).setOnScrollChangeListener((v,x,y,oldX,oldY)->{
             android.widget.ScrollView scroll=(android.widget.ScrollView)v;
@@ -90,6 +92,7 @@ public final class SalesFragment extends Fragment {
             view.findViewById(R.id.salesRetry).setVisibility(status.message.isEmpty()?View.GONE:View.VISIBLE);
             view.findViewById(R.id.salesLoadMore).setVisibility(model.hasMore()?View.VISIBLE:View.GONE);
             view.findViewById(R.id.salesLoadMore).setEnabled(!status.loading);
+            renderRegister(view);
             bindFilter(view,R.id.salesSizeFilter,model.sizes(),model.getSize(),true); bindSiteFilter(view);
             renderProducts(view); renderCart(view);
         });
@@ -140,6 +143,14 @@ public final class SalesFragment extends Fragment {
         // Synced sales are now part of the server stock; refresh so the catalog stops reserving them.
         if(lastPending>queue.pending) model.reload();
         lastPending=queue.pending;
+    }
+    /** Aviso temprano: sin local asignado el vendedor no puede cobrar, mejor saberlo antes de armar el carrito. */
+    private void renderRegister(View view) {
+        View card=view.findViewById(R.id.salesRegisterStatus);
+        if(model.missingRegister()) status(card,R.id.salesRegisterIcon,R.drawable.sales_ic_site,R.id.salesRegisterTitle,
+                getString(R.string.sales_no_register_title),R.id.salesRegisterMessage,getString(R.string.sales_no_register_message),
+                R.color.vl_alert_stock_bg,R.color.vl_alert_stock);
+        else card.setVisibility(View.GONE);
     }
     /** Status card in the same soft colors as the dashboard alerts. */
     private void status(View card,int iconId,int icon,int titleId,String title,int messageId,String message,int background,int accent) {

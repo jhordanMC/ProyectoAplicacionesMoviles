@@ -155,7 +155,7 @@ public final class CheckoutModalFragment extends SalesModalFragment {
     }
     private String validation(boolean receipts) {
         try {
-            if(registerId().isEmpty()) return "No tienes cajas de cobro (locales) asignadas. Asigna un local a tu cuenta para registrar ventas.";
+            if(registerId().isEmpty()) return getString(R.string.sales_no_register_checkout);
             if(model.lines().isEmpty() || model.total()!=total) return "El carrito cambió. Cierra este formulario y vuelve a completar la venta.";
             CheckoutLine.validate(total,payments(),split,receipts); return "";
         } catch(IllegalArgumentException error) { return error.getMessage(); }

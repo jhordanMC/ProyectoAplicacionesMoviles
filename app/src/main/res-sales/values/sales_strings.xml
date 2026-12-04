@@ -31,6 +31,9 @@
 <string name="sales_back_online_message">Enviando tus ventas pendientes.</string>
 <plurals name="sales_pending"><item quantity="one">%1$d venta pendiente de sincronizar</item><item quantity="other">%1$d ventas pendientes de sincronizar</item></plurals>
 <string name="sales_pending_message">Se enviarán solas cuando haya internet.</string>
+<string name="sales_no_register_title">No tienes un local asignado</string>
+<string name="sales_no_register_message">Para cobrar necesitas un local. Pide al administrador de tu empresa que te asigne uno y luego toca este aviso para actualizar.</string>
+<string name="sales_no_register_checkout">No puedes cobrar porque no tienes un local asignado. Pide al administrador de tu empresa que te asigne uno.</string>
 <plurals name="sales_attention"><item quantity="one">%1$d venta no se pudo sincronizar</item><item quantity="other">%1$d ventas no se pudieron sincronizar</item></plurals>
 <string name="sales_attention_message">Toca para revisarlas.</string>
 <string name="sales_attention_title">Ventas por revisar</string>

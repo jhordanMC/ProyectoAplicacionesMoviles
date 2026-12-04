@@ -67,9 +67,14 @@ public final class SalesViewModel extends ViewModel {
         load(generation,new SalesFilter(search,size,site,gender),nextOffset,false);
     }
     private void load(int request,SalesFilter filter,int offset,boolean replace) {
+        // Las sedes se piden la primera vez y, mientras el vendedor no tenga ningún local,
+        // en cada recarga: así ve su caja apenas el administrador se la asigne, sin
+        // reiniciar la app. Se decide aquí (hilo principal) porque `locations` se
+        // modifica en el hilo principal.
+        boolean reloadSites=!initialized || (!preview && !SalesSite.anyRegister(locations));
         worker.execute(()->{
             try {
-                List<SalesSite> sites=initialized?null:repository.loadSites();
+                List<SalesSite> sites=reloadSites?repository.loadSites():null;
                 SalesPage page=repository.loadProducts(filter,offset);
                 main.post(()->{
                     if(cleared || request!=generation) return;
@@ -104,6 +109,8 @@ public final class SalesViewModel extends ViewModel {
     public List<String> sites() { ArrayList<String> names=new ArrayList<>(); for(SalesSite value:locations) names.add(value.name); return names; }
     public List<SalesSite> locations() { return Collections.unmodifiableList(locations); }
     public List<SalesSite> registers() { ArrayList<SalesSite> registers=new ArrayList<>(); for(SalesSite location:locations) if(location.isRegister()) registers.add(location); return registers; }
+    /** Ya se consultaron las sedes y el usuario no tiene ningún local donde cobrar. */
+    public boolean missingRegister() { return initialized && !preview && !SalesSite.anyRegister(locations); }
     public String getSearch() { return search; }
     public String getSize() { return size; }
     public String getSite() { return site; }
